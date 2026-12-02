@@ -56,7 +56,7 @@ void main() {
 
   vec3 normal  = normalize(cross(dFdx(v_position), dFdy(v_position)));
 
-  float shade = 1.15-0.12*abs(normal.x);
+  float shade = 1.15 - 0.12*abs(normal.x) - 0.08*abs(normal.z);
 
   diffuse.rgb *= shade;
 
