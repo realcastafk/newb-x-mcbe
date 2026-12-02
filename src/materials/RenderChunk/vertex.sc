@@ -100,7 +100,7 @@ void main() {
     color = vec4(color.www, 1.0);
   #else
     if (isColored) {
-      color.rgb *= color.rgb*1.2;
+      color.rgb *= color.rgb*1.0;
     }
   #endif
 
