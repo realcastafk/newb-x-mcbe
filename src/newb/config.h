@@ -70,6 +70,10 @@
 #define NL_SKY_VOID_DARKNESS   0.3
 #define NL_SKY_RAIN_MIX_FACTOR 0.9
 
+/* Sky base (gradient + sun/moon glow) */
+#define NL_SKYBASE                // [toggle] use the sky base gradient instead of the classic one
+#define NL_SKYBASE_GLOW 1.0       // 0.0 no glow ~ 2.0 strong glow around sun/moon
+
 /* Sky colors - zenith=top, horizon=bottom */
 #define NL_DAWN_ZENITH_COL   vec3(0.1,0.4,0.7)
 #define NL_DAWN_HORIZON_COL  vec3(3.0,0.4,0.4)
