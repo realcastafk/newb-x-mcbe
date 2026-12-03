@@ -77,6 +77,76 @@ nl_skycolor nlSkyColors(nl_environment env) {
 }
 
 
+// ---------------------------------------------------------------------------
+// Sky base: gradient + mie glow (adapted from a standalone sky shader)
+// - no sun texture lookup: the Sky material has no sun texture bound, and the
+//   sun/moon quads are already drawn by the SunMoon material
+// - output is display-referred, so it is passed through an inverse tonemap and
+//   comes out of colorCorrection() unchanged
+// ---------------------------------------------------------------------------
+#ifdef NL_SKYBASE
+
+#define NL_SKYBASE_MIE_COEFF 25e-6
+
+float nlSkyMiePhase(float cosTheta) {
+  const float g = 0.6;
+  const float g2 = g*g;
+  float denom = pow(max(1.0 + g2 - 2.0*g*cosTheta, 1e-4), 1.5);
+  return (3.0/(8.0*PI)) * ((1.0 - g2)*(1.0 + cosTheta*cosTheta)) / ((2.0 + g2)*denom) * NL_SKYBASE_MIE_COEFF;
+}
+
+// inverse of colorCorrection() (tonemap + gamma only)
+vec3 nlSkyInvTonemap(vec3 col) {
+  col = pow(clamp(col, vec3_splat(0.0), vec3_splat(0.999)), vec3_splat(NL_GAMMA));
+  #if NL_TONEMAP_TYPE == 3
+    // extended reinhard (whiteScale = 0.063)
+    const float ws = 0.063;
+    vec3 b = vec3_splat(1.0) - col;
+    col = (-b + sqrt(b*b + 4.0*ws*col))/(2.0*ws);
+  #elif NL_TONEMAP_TYPE == 2
+    col = col/(vec3_splat(1.0) - col);
+  #elif NL_TONEMAP_TYPE == 1
+    col = -log(vec3_splat(1.0) - col)/0.8;
+  #endif
+  #ifdef NL_EXPOSURE
+    col /= NL_EXPOSURE;
+  #endif
+  return col;
+}
+
+vec3 nlSkyBase(vec3 V, nl_environment env) {
+  // use the moon as light source at night so the glow follows it
+  vec3 sunVector = env.sunDir;
+  vec3 L = sunVector.y < 0.0 ? env.moonDir : env.sunDir;
+
+  float isUp = clamp(V.y, 0.0, 1.0);
+  float isBottom = clamp(0.5 - V.y, 0.0, 1.0);
+  float isHorizon = clamp(0.5 - V.y, 0.0, 1.0);
+
+  float isMie = nlSkyMiePhase(dot(V, L)) * 15e3 * 2.5 * smoothstep(-0.2, 0.05, L.y);
+  isMie *= NL_SKYBASE_GLOW;
+
+  float isWetness = env.rainFactor;
+  isBottom = max(isBottom + isMie*(1.0 - isWetness), 0.0);
+
+  float dayT = smoothstep(0.05, 0.7, sunVector.y);
+  float nightT = 1.0 - smoothstep(-0.1, 0.05, sunVector.y);
+
+  vec3 dayColor = mix(vec3(0.65,0.8,1.0)*1.2 - vec3_splat(isUp*0.5), vec3(0.72,0.85,1.0), isBottom);
+  vec3 dawnColor = mix(vec3(0.65,0.78,0.93) - vec3_splat(isUp*0.5), vec3(0.82,0.7,0.42)*0.85 + vec3_splat(isMie*0.2), isBottom - isMie*0.5);
+  vec3 nightColor = mix(vec3(0.5,0.6,1.0)*0.2 - vec3_splat(isUp*0.1), vec3(0.2,0.3,0.4)*0.5, isBottom);
+  vec3 rainColor = mix(vec3_splat(0.4), vec3_splat(isHorizon*0.3), isBottom);
+
+  vec3 color = mix(dawnColor*1.2 - vec3_splat(nightT), dayColor, dayT);
+  color = mix(color, nightColor, nightT);
+  color = mix(color, rainColor + vec3_splat(isMie*0.35), isWetness);
+
+  color = pow(max(color, vec3_splat(0.0)), vec3_splat(1.5));
+  return nlSkyInvTonemap(color);
+}
+
+#endif
+
 vec3 renderOverworldSky(nl_skycolor skyCol, nl_environment env, vec3 viewDir, bool isSkyPlane) {
   float avy = abs(viewDir.y);
   float mask = 0.5 + (0.5*viewDir.y/(0.4 + avy));
@@ -107,6 +177,13 @@ vec3 renderOverworldSky(nl_skycolor skyCol, nl_environment env, vec3 viewDir, bo
 
   sky *= 0.5+0.5*gradient2;
   sky *= (1.0 + (2.0*mg8 + 7.0*mg8*mg8)*mask)*mix(1.0, mask, NL_SKY_VOID_DARKNESS);
+
+  #ifdef NL_SKYBASE
+    // underwater keeps the classic sky so the underwater fog/tint logic is untouched
+    if (!env.underwater) {
+      sky = nlSkyBase(viewDir, env);
+    }
+  #endif
 
   if (!isSkyPlane) {
     float source = max(0.0, (mg8-0.22)/0.78);
