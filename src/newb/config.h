@@ -74,6 +74,15 @@
 #define NL_SKYBASE                // [toggle] use the sky base gradient instead of the classic one
 #define NL_SKYBASE_GLOW 0.7       // 0.0 no glow ~ 2.0 strong glow around sun/moon
 
+/* Atmospheric scattering (day and sunrise/sunset sky, night and rain use the colors below) */
+#define NL_SKYBASE_SCATTER                            // [toggle] comment out to use the plain gradient
+#define NL_SKYBASE_ATMOSPHERE 2.45                    // 1.0 thin ~ 3.0 thick (thicker = redder sunsets)
+#define NL_SKYBASE_MIE 0.15                           // 0.0 none ~ 1.0 hazy glow around the sun
+#define NL_SKYBASE_OZONE 1.2                          // 0.0 orange ~ 3.0 pink/purple twilight
+#define NL_SKYBASE_EXPOSURE 18.7                      // overall sky brightness
+#define NL_SKYBASE_SATURATION 0.95                    // 0.7 pale ~ 1.3 vivid
+#define NL_SKYBASE_FILL vec3(0.012, 0.0188, 0.0338)   // ambient sky light, blue-ish = bluer zenith
+
 #define NL_SKYBASE_FALLOFF        4.0
 #define NL_SKYBASE_ZENITH_DARKEN  0.3
 
