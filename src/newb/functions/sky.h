@@ -114,6 +114,54 @@ vec3 nlSkyInvTonemap(vec3 col) {
   return col;
 }
 
+#ifdef NL_SKYBASE_SCATTER
+
+// relative air mass (Kasten-Young), mu = cosine of the zenith angle
+float nlSkyAirMass(float mu) {
+  mu = clamp(mu, 0.0, 1.0);
+  float z = acos(mu)*57.29578;
+  return 1.0/(mu + 0.50572*pow(96.07995 - z, -1.6364));
+}
+
+// (exp(x)-1)/x without dividing by zero
+vec3 nlSkyExpm1Over(vec3 x) {
+  vec3 ax = abs(x);
+  vec3 sgn = step(vec3_splat(0.0), x)*2.0 - vec3_splat(1.0);
+  vec3 xs = sgn*max(ax, vec3_splat(0.01));
+  vec3 direct = (exp(xs) - vec3_splat(1.0))/xs;
+  vec3 series = vec3_splat(1.0) + x*0.5 + x*x*(1.0/6.0);
+  return mix(direct, series, step(ax, vec3_splat(0.01)));
+}
+
+// single scattering (rayleigh + mie + ozone) for a ground observer, display referred result
+vec3 nlSkyScatter(vec3 V, nl_environment env) {
+  float sunY = env.sunDir.y;
+  float cosg = dot(V, env.sunDir);
+
+  vec3 kR = vec3(5.8, 13.5, 33.1)*(8e-3*NL_SKYBASE_ATMOSPHERE);
+  float kM = 0.0252*NL_SKYBASE_MIE;
+  vec3 kO = vec3(0.00975, 0.028215, 0.001275)*NL_SKYBASE_OZONE;
+  vec3 kT = kR + vec3_splat(kM*1.11) + kO;
+
+  float PR = 0.0596831*(1.0 + cosg*cosg);
+  float PM = 0.4224/(12.56637*pow(max(1.5776 - 1.52*cosg, 1e-4), 1.5));
+  vec3 kS = kR*PR + vec3_splat(kM*PM);
+
+  float mv = nlSkyAirMass(V.y);
+  float ms = nlSkyAirMass(sunY);
+  vec3 L = kS*mv*exp(-kT*mv)*nlSkyExpm1Over(kT*(mv - ms));
+
+  float fade = smoothstep(-0.16, 0.02, sunY);
+  L = (L + NL_SKYBASE_FILL)*(fade*NL_SKYBASE_EXPOSURE);
+
+  vec3 d = vec3_splat(1.0) - exp(-L);
+  float lum = dot(d, vec3(0.2126, 0.7152, 0.0722));
+  d = mix(vec3_splat(lum), d, NL_SKYBASE_SATURATION);
+  return clamp(d, vec3_splat(0.0), vec3_splat(1.0));
+}
+
+#endif
+
 vec3 nlSkyBase(vec3 V, nl_environment env) {
   // use the moon as light source at night so the glow follows it
   vec3 sunVector = env.sunDir;
@@ -142,6 +190,16 @@ vec3 rainColor = mix(NL_SKYBASE_RAIN_SKY, NL_SKYBASE_RAIN_HORIZON + vec3_splat(i
   color = mix(color, rainColor + vec3_splat(isMie*0.35), isWetness);
 
   color = pow(max(color, vec3_splat(0.0)), vec3_splat(1.5));
+
+  #ifdef NL_SKYBASE_SCATTER
+    // day and twilight come from the scattering model, night and rain keep the gradient colors
+    float scatT = smoothstep(-0.2, -0.05, sunVector.y);
+    vec3 nightDisp = pow(max(nightColor, vec3_splat(0.0)), vec3_splat(1.5));
+    vec3 rainDisp = pow(max(rainColor + vec3_splat(isMie*0.35), vec3_splat(0.0)), vec3_splat(1.5));
+    color = mix(nightDisp, nlSkyScatter(V, env), scatT);
+    color = mix(color, rainDisp*mix(0.2, 1.0, scatT), isWetness);
+  #endif
+
   return nlSkyInvTonemap(color);
 }
 
