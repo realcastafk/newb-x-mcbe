@@ -61,9 +61,9 @@
 
 /* Fog */
 #define NL_FOG 1.0                // [toggle] 0.1 subtle ~ 1.0 blend with sky completely
-#define NL_MIST_DENSITY 0.18      // 0.0 no mist ~ 1.0 misty
+#define NL_MIST_DENSITY 0.15      // 0.0 no mist ~ 1.0 misty
 #define NL_RAIN_MIST_OPACITY 0.12 // [toggle] 0.04 very subtle ~ 0.5 thick rain mist blow
-#define NL_CLOUDY_FOG 0.1         // [toggle] 0.0 subtle - 0.8 dense fog clouds
+#define NL_CLOUDY_FOG 0.0         // [toggle] 0.0 subtle - 0.8 dense fog clouds
 
 /* Sky */
 #define NL_SKY_VOID_FACTOR     0.5
@@ -72,16 +72,16 @@
 
 /* Sky base (gradient + sun/moon glow) */
 #define NL_SKYBASE                // [toggle] use the sky base gradient instead of the classic one
-#define NL_SKYBASE_GLOW 1.0       // 0.0 no glow ~ 2.0 strong glow around sun/moon
+#define NL_SKYBASE_GLOW 0.7       // 0.0 no glow ~ 2.0 strong glow around sun/moon
 
-#define NL_SKYBASE_DAY_SKY        vec3(0.71, 0.778, 0.964)
-#define NL_SKYBASE_DAY_HORIZON    vec3(0.93, 0.922, 0.756)
-#define NL_SKYBASE_DAWN_SKY       vec3(0.699, 0.813, 0.83)
-#define NL_SKYBASE_DAWN_HORIZON   vec3(0.987, 0.869, 0.615)
-#define NL_SKYBASE_NIGHT_SKY      vec3(0.1, 0.12, 0.2)
-#define NL_SKYBASE_NIGHT_HORIZON  vec3(0.1, 0.15, 0.2)
-#define NL_SKYBASE_RAIN_SKY       vec3(0.755, 0.633, 0.478)
-#define NL_SKYBASE_RAIN_HORIZON   vec3(0.759, 0.759, 0.759)
+#define NL_SKYBASE_DAY_SKY        vec3(0.70, 0.88, 1.12)
+#define NL_SKYBASE_DAY_HORIZON    vec3(0.90, 0.93, 0.96)
+#define NL_SKYBASE_DAWN_SKY       vec3(0.62, 0.72, 0.95)
+#define NL_SKYBASE_DAWN_HORIZON   vec3(0.92, 0.62, 0.32)
+#define NL_SKYBASE_NIGHT_SKY      vec3(0.12, 0.15, 0.28)
+#define NL_SKYBASE_NIGHT_HORIZON  vec3(0.20, 0.24, 0.34)
+#define NL_SKYBASE_RAIN_SKY       vec3(0.55, 0.58, 0.62)
+#define NL_SKYBASE_RAIN_HORIZON   vec3(0.55, 0.57, 0.60)
 
 /* Sky colors - zenith=top, horizon=bottom */
 #define NL_DAWN_ZENITH_COL   vec3(0.1,0.4,0.7)
@@ -223,7 +223,7 @@
 /* Weather particles */
 #define NL_WEATHER_SPECK 0.6         // [toggle] 0.0 vanilla texture ~ 1.0 soft speck
 #define NL_WEATHER_RAIN_SLANT 4.0    // 1.0 minimal ~ 8.0 violent
-#define NL_WEATHER_PARTICLE_SIZE 1.0 // 0.5 tiny ~ 4.0 large
+#define NL_WEATHER_PARTICLE_SIZE 0.7 // 0.5 tiny ~ 4.0 large
 
 /* Lava effects */
 #define NL_LAVA_NOISE            // [toggle] darken lava in certain regions
