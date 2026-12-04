@@ -74,14 +74,17 @@
 #define NL_SKYBASE                // [toggle] use the sky base gradient instead of the classic one
 #define NL_SKYBASE_GLOW 0.7       // 0.0 no glow ~ 2.0 strong glow around sun/moon
 
-#define NL_SKYBASE_DAY_SKY        vec3(0.70, 0.88, 1.12)
-#define NL_SKYBASE_DAY_HORIZON    vec3(0.90, 0.93, 0.96)
-#define NL_SKYBASE_DAWN_SKY       vec3(0.62, 0.72, 0.95)
-#define NL_SKYBASE_DAWN_HORIZON   vec3(0.92, 0.62, 0.32)
+#define NL_SKYBASE_FALLOFF        4.0
+#define NL_SKYBASE_ZENITH_DARKEN  0.3
+
+#define NL_SKYBASE_DAY_SKY        vec3(0.62, 0.84, 1.2)
+#define NL_SKYBASE_DAY_HORIZON    vec3(0.85, 0.92, 0.98)
+#define NL_SKYBASE_DAWN_SKY       vec3(0.58, 0.66, 0.95)
+#define NL_SKYBASE_DAWN_HORIZON   vec3(0.80, 0.55, 0.35)
 #define NL_SKYBASE_NIGHT_SKY      vec3(0.12, 0.15, 0.28)
 #define NL_SKYBASE_NIGHT_HORIZON  vec3(0.20, 0.24, 0.34)
 #define NL_SKYBASE_RAIN_SKY       vec3(0.55, 0.58, 0.62)
-#define NL_SKYBASE_RAIN_HORIZON   vec3(0.55, 0.57, 0.60)
+#define NL_SKYBASE_RAIN_HORIZON   vec3(0.50, 0.52, 0.55)
 
 /* Sky colors - zenith=top, horizon=bottom */
 #define NL_DAWN_ZENITH_COL   vec3(0.1,0.4,0.7)
