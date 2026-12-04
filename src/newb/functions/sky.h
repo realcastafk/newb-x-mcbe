@@ -132,8 +132,8 @@ vec3 nlSkyBase(vec3 V, nl_environment env) {
   float dayT = smoothstep(0.05, 0.7, sunVector.y);
   float nightT = 1.0 - smoothstep(-0.1, 0.05, sunVector.y);
 
- vec3 dayColor = mix(NL_SKYBASE_DAY_SKY - vec3_splat(isUp*0.5), NL_SKYBASE_DAY_HORIZON, isBottom);
-vec3 dawnColor = mix(NL_SKYBASE_DAWN_SKY - vec3_splat(isUp*0.5), NL_SKYBASE_DAWN_HORIZON + vec3_splat(isMie*0.2), isBottom - isMie*0.5);
+vec3 dayColor = mix(NL_SKYBASE_DAY_SKY - vec3_splat(isUp*NL_SKYBASE_ZENITH_DARKEN), NL_SKYBASE_DAY_HORIZON, isBottom);
+vec3 dawnColor = mix(NL_SKYBASE_DAWN_SKY - vec3_splat(isUp*NL_SKYBASE_ZENITH_DARKEN), NL_SKYBASE_DAWN_HORIZON + vec3_splat(isMie*0.2), isBottom - isMie*0.5);
 vec3 nightColor = mix(NL_SKYBASE_NIGHT_SKY - vec3_splat(isUp*0.1), NL_SKYBASE_NIGHT_HORIZON, isBottom);
 vec3 rainColor = mix(NL_SKYBASE_RAIN_SKY, NL_SKYBASE_RAIN_HORIZON + vec3_splat(isHorizon*0.3), isBottom);
 
