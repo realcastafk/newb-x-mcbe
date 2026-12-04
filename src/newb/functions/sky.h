@@ -120,8 +120,8 @@ vec3 nlSkyBase(vec3 V, nl_environment env) {
   vec3 L = sunVector.y < 0.0 ? env.moonDir : env.sunDir;
 
   float isUp = clamp(V.y, 0.0, 1.0);
-  float isBottom = clamp(0.5 - V.y, 0.0, 1.0);
-  float isHorizon = clamp(0.5 - V.y, 0.0, 1.0);
+  float isBottom = exp(-max(V.y, 0.0) * NL_SKYBASE_FALLOFF);
+  float isHorizon = isBottom * 0.5;
 
   float isMie = nlSkyMiePhase(dot(V, L)) * 15e3 * 2.5 * smoothstep(-0.2, 0.05, L.y);
   isMie *= NL_SKYBASE_GLOW;
