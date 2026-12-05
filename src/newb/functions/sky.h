@@ -157,6 +157,16 @@ vec3 nlSkyScatter(vec3 V, nl_environment env) {
   vec3 d = vec3_splat(1.0) - exp(-L);
   float lum = dot(d, vec3(0.2126, 0.7152, 0.0722));
   d = mix(vec3_splat(lum), d, NL_SKYBASE_SATURATION);
+
+  // horizon haze: pale at day, orange-red at sunset, dark red right after the sun fades
+  float tSet = 1.0 - smoothstep(0.0, 0.28, sunY);
+  float tDusk = 1.0 - smoothstep(-0.12, 0.0, sunY);
+  vec3 haze = mix(NL_SKYBASE_HAZE_DAY, NL_SKYBASE_HAZE_SUNSET, tSet);
+  haze = mix(haze, NL_SKYBASE_HAZE_DUSK, tDusk);
+  float sunward = 0.5 + 0.5*cosg;
+  float hz = exp(-max(V.y, 0.0)*NL_SKYBASE_HAZE_FALL)*mix(0.7, 1.0, sunward*sunward)*NL_SKYBASE_HAZE_STRENGTH;
+  d = mix(d, haze, clamp(hz, 0.0, 1.0));
+
   return clamp(d, vec3_splat(0.0), vec3_splat(1.0));
 }
 
