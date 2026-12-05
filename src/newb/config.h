@@ -83,6 +83,13 @@
 #define NL_SKYBASE_SATURATION 0.95                    // 0.7 pale ~ 1.3 vivid
 #define NL_SKYBASE_FILL vec3(0.012, 0.0188, 0.0338)   // ambient sky light, blue-ish = bluer zenith
 
+/* Horizon haze (the band of color around the horizon) */
+#define NL_SKYBASE_HAZE_DAY    vec3(0.80, 0.89, 0.97)   // horizon color at day
+#define NL_SKYBASE_HAZE_SUNSET vec3(0.95, 0.45, 0.20)   // horizon color at sunrise/sunset
+#define NL_SKYBASE_HAZE_DUSK   vec3(0.45, 0.13, 0.12)   // horizon color right after the sun fades
+#define NL_SKYBASE_HAZE_STRENGTH 0.8                    // 0.0 no haze ~ 1.0 full haze color at the horizon
+#define NL_SKYBASE_HAZE_FALL 5.0                        // higher = thinner band, lower = band reaches higher
+
 #define NL_SKYBASE_FALLOFF        4.0
 #define NL_SKYBASE_ZENITH_DARKEN  0.3
 
